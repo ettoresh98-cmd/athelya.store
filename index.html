@@ -488,7 +488,7 @@ footer{margin-top:120px;border-top:1px solid rgba(255,255,255,.08);background:li
   // Supabase
   const SUPABASE_URL = 'https://ipgzjlxeovowpscnkksi.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_rFNjwVe2Ut1eB_f-RnUfsw_t8zjRnvI';
-  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   console.log('Supabase inizializzato');
 </script>
 <script>
@@ -623,10 +623,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // AUTH SUPABASE
   async function updateAuthUI(){
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     currentUser = session?.user || null;
     if(currentUser){
-      const { data: profile } = await supabase.from('profiles').select('nome').eq('id', currentUser.id).single();
+      const { data: profile } = await supabaseClient.from('profiles').select('nome').eq('id', currentUser.id).single();
       const name = profile?.nome || currentUser.email.split('@')[0];
       greeting.textContent = `Ciao, ${name}`;
       $('#account-btn').innerHTML = `<svg viewBox="0 0 24 24"><path d="M9 16l-4-4 1.4-1.4L9 13.2l7.6-7.6L18 7z"/></svg>`;
@@ -653,7 +653,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('#account-btn').addEventListener('click', async ()=>{
     if(currentUser){
-      await supabase.auth.signOut(); await updateAuthUI(); showToast('Disconnesso');
+      await supabaseClient.auth.signOut(); await updateAuthUI(); showToast('Disconnesso');
     }else openModal('login');
   });
   document.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', ()=> closeAll()));
@@ -673,7 +673,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault();
     const email = $('#l-email').value.trim().toLowerCase();
     const pass = $('#l-pass').value;
-    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
     if(error){ showToast('Credenziali non valide'); return; }
     await updateAuthUI(); closeAll(); showToast('Bentornato');
   });
@@ -683,7 +683,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const email = $('#r-email').value.trim().toLowerCase();
     const pass = $('#r-pass').value;
     
-    const { error } = await supabase.auth.signUp({
+    const { error } = await supabaseClient.auth.signUp({
       email,
       password: pass,
       options: {
@@ -735,7 +735,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       pagamento: payment,
       prodotti: cart
     };
-    const { error } = await supabase.from('orders').insert(orderData);
+    const { error } = await supabaseClient.from('orders').insert(orderData);
     if(error){ showToast('Errore ordine'); console.error(error); return; }
     cart=[]; saveCart(); renderCart(); updateCartCount(); closeAll();
     showToast('Ordine salvato! Grazie');
@@ -751,10 +751,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     let file_url = null;
     if(file){
       const fileName = Date.now() + '_' + file.name;
-      const { error } = await supabase.storage.from('allegati').upload(fileName, file);
-      if(!error){ file_url = supabase.storage.from('allegati').getPublicUrl(fileName).data.publicUrl; }
+      const { error } = await supabaseClient.storage.from('allegati').upload(fileName, file);
+      if(!error){ file_url = supabaseClient.storage.from('allegati').getPublicUrl(fileName).data.publicUrl; }
     }
-    const { error } = await supabase.from('help_messages').insert({ nome, email, ordine, messaggio: msg, file_url });
+    const { error } = await supabaseClient.from('help_messages').insert({ nome, email, ordine, messaggio: msg, file_url });
     if(error){ showToast('Errore invio'); return; }
     showToast('Messaggio inviato! Rispondiamo in 24h');
     e.target.reset();
@@ -762,7 +762,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await updateAuthUI();
   renderCart(); updateCartCount();
-  supabase.auth.onAuthStateChange(() => updateAuthUI());
+  supabaseClient.auth.onAuthStateChange(() => updateAuthUI());
 
   document.querySelectorAll('a[href^="#"]').forEach(a=>{
     a.addEventListener('click', e=>{
