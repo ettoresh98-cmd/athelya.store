@@ -483,12 +483,13 @@ footer{margin-top:120px;border-top:1px solid rgba(255,255,255,.08);background:li
 
 <div id="toast-container"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.44.4/dist/umd/supabase.min.js"></script>
 <script>
-  // SOSTITUISCI con i tuoi dati da Supabase > Settings > API
+  // Supabase
   const SUPABASE_URL = 'https://ipgzjlxeovowpscnkksi.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_rFNjwVe2Ut1eB_f-RnUfsw_t8zjRnvI';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  console.log('Supabase inizializzato');
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
